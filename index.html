@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>West Tech Labs – Email Signature Builder</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f5f7fb; color: #0f172a; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
+    h1 { margin: 0 0 16px; font-size: 20px; }
+    .panel { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.06); border: 1px solid rgba(0,0,0,.08); }
+    .panel + .panel { margin-top: 16px; }
+    label { display: block; font-size: 12px; color: #334155; margin: 6px 0 6px; }
+    input, textarea, button { width: 100%; box-sizing: border-box; border: 1px solid rgba(0,0,0,.15); border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fff; font-family: inherit; }
+    input[type=color] { height: 42px; padding: 4px; }
+    textarea { resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media(min-width: 720px){ .row.two { grid-template-columns: 1fr 1fr; } }
+    .btn { display:inline-flex; width:auto; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; border:1px solid rgba(0,0,0,.12); background:#2563eb; color:#fff; cursor:pointer; }
+    .preview-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>West Tech Labs – Email Signature Builder</h1>
+
+    <div class="panel">
+      <div class="row two">
+        <div><label for="name">Full name</label><input id="name" type="text" value="Cisco Aravena" /></div>
+        <div><label for="role">Position / Title</label><input id="role" type="text" value="Founder" /></div>
+      </div>
+      <div class="row two">
+        <div><label for="website">Website URL</label><input id="website" type="url" value="https://wtl.works" /></div>
+        <div><label for="phone">Phone</label><input id="phone" type="text" value="+1 (801) 830-5536" /></div>
+      </div>
+      <div class="row two">
+        <div><label for="logo">Logo URL</label><input id="logo" type="url" value="https://ciscoara.github.io/WTL-Signature/assets/wtl-logo.png" /></div>
+        <div><label for="accent">Accent Color</label><input id="accent" type="color" value="#2563eb" /></div>
+      </div>
+      <div class="row">
+        <div><label for="footer">Footer notice</label><textarea id="footer" rows="4">Privacy &amp; Confidentiality Notice: This email, including any attachments, may contain confidential and/or proprietary information intended solely for the recipient. If you are not the intended recipient, please notify the sender and delete this message. Any unauthorized review, use, disclosure, or distribution is prohibited. West Tech Labs may process contact data solely for legitimate business communications and will not sell personal data. For requests related to your data, please contact hello@wtl.works.</textarea></div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="copyBtn">Copy HTML (Quick Save)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="preview-wrap" id="preview"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {"accent": "#2563eb", "gradient": null, "logoAlt": "West Tech Labs Logo", "logoWidth": 150};
+    const ids = ['name','role','website','phone','logo','accent','footer'];
+    const els = Object.fromEntries(ids.map(k => [k, document.getElementById(k)]));
+    const state = Object.fromEntries(ids.map(k => [k, els[k].value]));
+
+    function escapeHtml(str){
+      return String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+    }
+    function websiteLabel(url){ return url.replace(/^https?:\/\//,'').replace(/\/$/,''); }
+    function safeColor(c){ return /^#[0-9a-fA-F]{6}$/.test(c) ? c : CONFIG.accent; }
+
+    // Email-safe signature: tables and inline styles only, so Gmail, Outlook and Apple Mail render it.
+    function buildExportHtml(){
+      const accent = safeColor(state.accent);
+      const useGradient = CONFIG.gradient && accent.toLowerCase() === CONFIG.accent.toLowerCase();
+      const bar = 'background:' + accent + ';' + (useGradient ? 'background-image:' + CONFIG.gradient + ';' : '');
+      const s = {
+        name: escapeHtml(state.name), role: escapeHtml(state.role),
+        website: escapeHtml(state.website), websiteLabel: escapeHtml(websiteLabel(state.website)),
+        phone: escapeHtml(state.phone), logo: escapeHtml(state.logo), footer: escapeHtml(state.footer),
+        alt: escapeHtml(CONFIG.logoAlt),
+      };
+      return (
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0;padding:0;width:100%;max-width:560px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;">' +
+        '<tr>' +
+        '<td style="width:6px;' + bar + '">&nbsp;</td>' +
+        '<td style="background:#ffffff;border:1px solid rgba(0,0,0,.06);border-left:0;border-radius:0 16px 16px 0;padding:18px 20px;">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;">' +
+        '<tr>' +
+        '<td style="vertical-align:middle;width:' + CONFIG.logoWidth + 'px;padding-right:16px;">' +
+        '<img src="' + s.logo + '" alt="' + s.alt + '" width="' + CONFIG.logoWidth + '" style="display:block;height:auto;border:0;"/>' +
+        '</td>' +
+        '<td style="vertical-align:middle;">' +
+        '<p style="font-weight:700;font-size:18px;color:#0f172a;margin:0;">' + s.name + '</p>' +
+        '<p style="font-weight:600;font-size:14px;color:' + accent + ';margin:2px 0 10px;">' + s.role + '</p>' +
+        '<p style="font-size:13px;color:#334155;margin:0;">' +
+        '<a href="' + s.website + '" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;">' + s.websiteLabel + '</a><br/>' +
+        '<span>' + s.phone + '</span>' +
+        '</p>' +
+        '</td>' +
+        '</tr>' +
+        '</table>' +
+        '<hr style="height:1px;margin:14px 0 0;background:#e2e8f0;border:0;"/>' +
+        '<div style="font-size:11px;color:#475569;line-height:1.45;padding:14px 0 0;">' + s.footer + '</div>' +
+        '</td>' +
+        '</tr>' +
+        '</table>'
+      );
+    }
+
+    function updatePreview(){ document.getElementById('preview').innerHTML = buildExportHtml(); }
+
+    function copyHtml(){
+      const html = buildExportHtml();
+      const fallback = () => navigator.clipboard.writeText(html).then(() => alert('Signature HTML copied as plain text!'), () => alert('Could not copy.'));
+      if (navigator.clipboard && window.ClipboardItem) {
+        const item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([html], { type: 'text/plain' }),
+        });
+        navigator.clipboard.write([item]).then(() => alert('Signature copied! Paste it into your email signature settings.'), fallback);
+      } else { fallback(); }
+    }
+
+    ids.forEach(k => els[k].addEventListener('input', () => { state[k] = els[k].value; updatePreview(); }));
+    document.getElementById('copyBtn').addEventListener('click', copyHtml);
+    updatePreview();
+  </script>
+</body>
+</html>
