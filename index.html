@@ -16,7 +16,7 @@
     textarea { resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media(min-width: 720px){ .row.two { grid-template-columns: 1fr 1fr; } }
-    .btn { display:inline-flex; width:auto; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; border:1px solid rgba(0,0,0,.12); background:#2563eb; color:#fff; cursor:pointer; }
+    .btn { display:inline-flex; width:auto; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; border:1px solid rgba(0,0,0,.12); background:#111111; color:#fff; cursor:pointer; }
     .preview-wrap { overflow-x: auto; }
   </style>
 </head>
@@ -30,15 +30,17 @@
         <div><label for="role">Position / Title</label><input id="role" type="text" value="Founder" /></div>
       </div>
       <div class="row two">
-        <div><label for="website">Website URL</label><input id="website" type="url" value="https://wtl.works" /></div>
+        <div><label for="website">Website URL</label><input id="website" type="url" value="https://westtechlabs.com" /></div>
         <div><label for="phone">Phone</label><input id="phone" type="text" value="+1 (801) 830-5536" /></div>
       </div>
       <div class="row two">
-        <div><label for="logo">Logo URL</label><input id="logo" type="url" value="https://ciscoara.github.io/WTL-Signature/assets/wtl-logo.png" /></div>
-        <div><label for="accent">Accent Color</label><input id="accent" type="color" value="#2563eb" /></div>
+        <div><label for="logo">Logo URL</label><input id="logo" type="url" value="./assets/wtl-logo-black.png" /></div>
+        <div><label for="accent">Accent Color</label><input id="accent" type="color" value="#111111" /></div>
       </div>
       <div class="row">
-        <div><label for="footer">Footer notice</label><textarea id="footer" rows="4">Privacy &amp; Confidentiality Notice: This email, including any attachments, may contain confidential and/or proprietary information intended solely for the recipient. If you are not the intended recipient, please notify the sender and delete this message. Any unauthorized review, use, disclosure, or distribution is prohibited. West Tech Labs may process contact data solely for legitimate business communications and will not sell personal data. For requests related to your data, please contact hello@wtl.works.</textarea></div>
+        <div><label for="footer">Footer notice</label><textarea id="footer" rows="8">CONFIDENTIALITY NOTICE: This email and any attachments are confidential and may be legally privileged. They are intended only for the named recipient(s). If you received this message in error, please notify the sender immediately, delete it from your system, and do not copy, use, or share its contents.
+
+PRIVACY NOTICE: West Tech Labs uses contact information only for legitimate business communications and does not sell personal data. To access, correct, or delete your information, contact hello@wtl.works.</textarea></div>
       </div>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="copyBtn">Copy HTML (Quick Save)</button>
@@ -51,7 +53,7 @@
   </div>
 
   <script>
-    const CONFIG = {"accent": "#2563eb", "gradient": null, "logoAlt": "West Tech Labs Logo", "logoWidth": 150};
+    const CONFIG = {"accent": "#111111", "gradient": null, "logoAlt": "West Tech Labs Logo", "logoWidth": 110};
     const ids = ['name','role','website','phone','logo','accent','footer'];
     const els = Object.fromEntries(ids.map(k => [k, document.getElementById(k)]));
     const state = Object.fromEntries(ids.map(k => [k, els[k].value]));
@@ -61,6 +63,9 @@
     }
     function websiteLabel(url){ return url.replace(/^https?:\/\//,'').replace(/\/$/,''); }
     function safeColor(c){ return /^#[0-9a-fA-F]{6}$/.test(c) ? c : CONFIG.accent; }
+    // Email clients have no base URL, so relative paths (./assets/...) must become absolute.
+    function absoluteUrl(u){ try { return new URL(u, location.href).href; } catch(e) { return u; } }
+    function normalizeWebsite(u){ u = u.trim(); return u && !/^https?:\/\//i.test(u) ? 'https://' + u : u; }
 
     // Email-safe signature: tables and inline styles only, so Gmail, Outlook and Apple Mail render it.
     function buildExportHtml(){
@@ -69,32 +74,33 @@
       const bar = 'background:' + accent + ';' + (useGradient ? 'background-image:' + CONFIG.gradient + ';' : '');
       const s = {
         name: escapeHtml(state.name), role: escapeHtml(state.role),
-        website: escapeHtml(state.website), websiteLabel: escapeHtml(websiteLabel(state.website)),
-        phone: escapeHtml(state.phone), logo: escapeHtml(state.logo), footer: escapeHtml(state.footer),
+        website: escapeHtml(normalizeWebsite(state.website)), websiteLabel: escapeHtml(websiteLabel(state.website.trim())),
+        phone: escapeHtml(state.phone), logo: escapeHtml(absoluteUrl(state.logo)), footer: escapeHtml(state.footer).replace(/\r?\n/g,'<br/>'),
         alt: escapeHtml(CONFIG.logoAlt),
       };
       return (
-        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0;padding:0;width:100%;max-width:560px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0;padding:0;width:100%;max-width:520px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;">' +
         '<tr>' +
-        '<td style="width:6px;' + bar + '">&nbsp;</td>' +
-        '<td style="background:#ffffff;border:1px solid rgba(0,0,0,.06);border-left:0;border-radius:0 16px 16px 0;padding:18px 20px;">' +
-        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;">' +
+        '<td style="width:4px;' + bar + '">&nbsp;</td>' +
+        '<td style="background:#ffffff;padding:22px 26px 20px;">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">' +
         '<tr>' +
-        '<td style="vertical-align:middle;width:' + CONFIG.logoWidth + 'px;padding-right:16px;">' +
-        '<img src="' + s.logo + '" alt="' + s.alt + '" width="' + CONFIG.logoWidth + '" style="display:block;height:auto;border:0;"/>' +
+        '<td style="vertical-align:middle;width:' + CONFIG.logoWidth + 'px;padding:0 22px 0 0;">' +
+        '<img src="' + s.logo + '" alt="' + s.alt + '" width="' + CONFIG.logoWidth + '" style="display:block;width:' + CONFIG.logoWidth + 'px;height:auto;border:0;"/>' +
         '</td>' +
-        '<td style="vertical-align:middle;">' +
-        '<p style="font-weight:700;font-size:18px;color:#0f172a;margin:0;">' + s.name + '</p>' +
-        '<p style="font-weight:600;font-size:14px;color:' + accent + ';margin:2px 0 10px;">' + s.role + '</p>' +
-        '<p style="font-size:13px;color:#334155;margin:0;">' +
-        '<a href="' + s.website + '" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;">' + s.websiteLabel + '</a><br/>' +
-        '<span>' + s.phone + '</span>' +
+        '<td style="width:1px;background:#e5e5e5;font-size:0;line-height:0;">&nbsp;</td>' +
+        '<td style="vertical-align:middle;padding:2px 0 2px 22px;">' +
+        '<p style="font-weight:700;font-size:16px;line-height:20px;color:#111111;margin:0;">' + s.name + '</p>' +
+        '<p style="font-weight:500;font-size:11px;line-height:16px;letter-spacing:1.2px;text-transform:uppercase;color:#6b6b6b;margin:3px 0 12px;">' + s.role + '</p>' +
+        '<p style="font-size:13px;line-height:20px;color:#333333;margin:0;">' +
+        '<a href="' + s.website + '" target="_blank" rel="noopener" style="color:' + accent + ';text-decoration:none;">' + s.websiteLabel + '</a><br/>' +
+        '<span style="color:#333333;">' + s.phone + '</span>' +
         '</p>' +
         '</td>' +
         '</tr>' +
         '</table>' +
-        '<hr style="height:1px;margin:14px 0 0;background:#e2e8f0;border:0;"/>' +
-        '<div style="font-size:11px;color:#475569;line-height:1.45;padding:14px 0 0;">' + s.footer + '</div>' +
+        '<div style="height:1px;line-height:1px;font-size:0;background:#ececec;margin:20px 0 14px;">&nbsp;</div>' +
+        '<div style="font-size:10px;line-height:15px;color:#8a8a8a;">' + s.footer + '</div>' +
         '</td>' +
         '</tr>' +
         '</table>'
